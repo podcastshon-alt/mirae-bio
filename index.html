@@ -2957,7 +2957,6 @@
       bank: [
         {
           id: 'doc_bp',
-          libId: 'mirae-masterplan',
           interactive: 'plan',
           statusType: 'ready',
           title: {
@@ -2992,7 +2991,6 @@
         },
         {
           id: 'doc_moc',
-          libId: 'mirae-company-en',
           statusType: 'ready',
           title: {
             ko: `상무부(MOC) 법인등록증 · 정관(M&A) · TIN`,
@@ -3009,7 +3007,6 @@
         },
         {
           id: 'doc_boq',
-          libId: 'dongbang-profile',
           statusType: 'prep',
           title: {
             ko: `동방건설 시공계획서 · 내역서(BOQ) · 클린룸 도면`,
@@ -3540,7 +3537,6 @@
             </div>
             <div class="doc-card-meta">
               <span>${doc.target[lang]}</span>
-              ${doc.libId ? `<a href="#" class="doc-lib-link" style="font-size:.75rem;font-weight:600;color:var(--secondary);text-decoration:underline;" onclick="return openLibDoc(event,'${doc.libId}')">${({ ko: '자료실에서 열기', en: 'Open in Library', km: 'បើកក្នុងបណ្ណាល័យ' }[lang])} &#8599;</a>` : ``}
               ${doc.interactive ? `<span style="color:var(--tertiary);font-weight:700;">${doc.interactive === 'fs' ? ({ ko: '열기', en: 'Open', km: 'បើក' }[lang]) + ' &rarr;' : 'PDF Viewer &rarr;'}</span>` : ``}
             </div>
           </article>
@@ -5380,16 +5376,6 @@ window.SITE_CONFIG = {
       return u.toString();
     } catch (e) { return ''; }
   }
-  window.openLibDoc = function (e, id) {
-    if (e) { e.preventDefault(); e.stopPropagation(); }
-    var u = libUrl();
-    if (!u) { if (typeof showToast === 'function') showToast(I18N[appState.lang].lib_not_set); return false; }
-    try { var x = new URL(u); x.hash = id; u = x.toString(); } catch (err) {}
-    saveState();
-    var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener';
-    document.body.appendChild(a); a.click(); a.remove();
-    return false;
-  };
   function saveState() {
     try { sessionStorage.setItem('mbm_main_state', JSON.stringify({ y: window.scrollY, t: Date.now(), lang: (typeof appState !== 'undefined' && appState.lang) || 'ko' })); } catch (e) {}
   }
