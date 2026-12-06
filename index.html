@@ -1591,6 +1591,64 @@
       .quick-scroll-fab .fab-btn { width: 40px; height: 40px; }
       .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
     }
+  
+    /* ===== Print / Share dialog, top button, modal back/kakao, notes ===== */
+    .toast { z-index: 600; }
+    .share-top-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none;
+      background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.24); border-radius: var(--rounded); cursor: pointer; }
+    .share-top-btn:hover, .share-top-btn:active { background: var(--tertiary); }
+    .modal-back { gap: 6px; }
+    .btn-kakao { background: #FEE500; color: #191919; border: 1px solid #FEE500; }
+    .btn-kakao:hover { filter: brightness(0.95); }
+    .modal-actions .btn-kakao i, .modal-actions .btn-kakao svg { color: #191919; }
+    .pdfv-note, .ed-note { background: #FFF8E1; color: #5D4A00; border-left: 4px solid #F5B301; padding: 8px 12px; font-size: 0.8125rem; line-height: 1.5; }
+    .pdfv-note[hidden] { display: none; }
+    .ed-note { border-radius: 6px; }
+
+    .sd-backdrop { position: fixed; inset: 0; z-index: 500; background: rgba(2,6,23,0.66); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .sd-backdrop[hidden] { display: none; }
+    .sd-box { width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; background: #111C33; color: #E2E8F0;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 16px 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+    .sd-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .sd-head h3 { margin: 0; font-size: 1.0625rem; color: #fff; }
+    .sd-x { background: transparent; color: #CBD5E1; border: 0; font-size: 1.1rem; width: 36px; height: 36px; cursor: pointer; border-radius: 8px; }
+    .sd-x:hover { background: rgba(255,255,255,0.1); }
+    .sd-target { margin: 0 0 12px; font-size: 0.8125rem; color: #94A3B8; }
+    .sd-target strong { color: #5EEAD4; }
+    .sd-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sd-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 68px; padding: 8px 4px;
+      background: #1E293B; color: #fff; border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; font-size: 0.75rem; font-weight: 600; cursor: pointer; text-align: center; }
+    .sd-act:hover, .sd-act:active { background: #0F766E; }
+    .sd-act[hidden] { display: none; }
+    .sd-tg { background: #229ED9; border-color: #229ED9; }
+    .sd-tg:hover { background: #1b84b6; }
+    .sd-kakao { background: #FEE500; border-color: #FEE500; color: #191919; }
+    .sd-kakao:hover { background: #f1d900; }
+    .sd-hint { margin: 10px 0 8px; font-size: 0.75rem; color: #94A3B8; }
+    .sd-label { display: block; font-size: 0.75rem; color: #94A3B8; margin-bottom: 4px; }
+    .sd-preview { width: 100%; box-sizing: border-box; background: #0B1226; color: #CBD5E1; border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 8px; font-size: 0.75rem; line-height: 1.5; resize: vertical; font-family: var(--font-mono, monospace); }
+
+    @media (max-width: 640px) {
+      .share-top-btn { width: 34px; height: 34px; }
+      .modal-toolbar { padding: 6px 10px; }
+      .modal-back span { display: inline; }
+      .modal-title-group { order: 3; flex-basis: 100%; }
+      .modal-actions .btn span { display: none; }
+      .sd-box { padding: 14px 12px 16px; }
+    }
+
+    #print-pdf-host { display: none; }
+    @media print {
+      @page { margin: 10mm; }
+      body.print-section, body.print-pdf-pages { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding-bottom: 0 !important; }
+      body.print-section > main:not(#x) { display: block !important; }
+      body.print-section > main > *:not(.is-print-target) { display: none !important; }
+      body.print-section > #doc-modal:not(#x), body.print-section > #share-dialog:not(#x) { display: none !important; }
+      body.print-pdf-pages > *:not(#print-pdf-host) { display: none !important; }
+      body.print-pdf-pages > #print-pdf-host:not(#x) { display: block !important; }
+      #print-pdf-host canvas { display: block; width: 100%; height: auto; break-after: page; page-break-after: always; }
+      #share-dialog, .share-top-btn { display: none !important; }
+    }
   </style>
 </head>
 <body id="page-top">
@@ -1614,6 +1672,7 @@
       </div>
 
       <div class="nav-controls">
+        <button type="button" id="share-open" class="share-top-btn" onclick="openShareDialog()" title="인쇄·전송" aria-label="인쇄·전송"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg></button>
         <button type="button" id="pwa-install" class="pwa-install-btn" hidden data-i18n="pwa_install">📲 앱 설치</button>
 
         <div class="lang-switcher" role="group" aria-label="Language Switcher">
@@ -2167,6 +2226,7 @@
   <div id="doc-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-doc-heading">
     <div class="modal-shell" id="modal-shell">
       <div class="modal-toolbar">
+        <button type="button" class="btn btn-ghost-light btn-sm modal-back" onclick="closeDocModal()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg><span data-i18n="btn_back">돌아가기</span></button>
         <div class="modal-title-group">
           <span class="modal-doc-tag">SOURCE DOCUMENT · MIRAE_BIO_MEDICINE_은행공통_여신심사_사업계획서_KO.pdf</span>
           <h3 id="modal-doc-heading" class="modal-title" data-i18n="modal_main_title">사업계획서 및 5개년 재무·자금집행계획서</h3>
@@ -2180,13 +2240,17 @@
             <i data-lucide="download" aria-hidden="true" width="15" height="15"></i>
             <span data-i18n="modal_btn_xlsx">XLSX(CSV) 다운로드</span>
           </button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="downloadOfficialPdf()">
+          <button type="button" class="btn btn-outline btn-sm" onclick="savePdfSmart()">
             <i data-lucide="file-down" aria-hidden="true" width="15" height="15"></i>
             <span data-i18n="modal_btn_pdf">PDF(문서) 저장</span>
           </button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="toggleTelegramDispatch()">
+          <button type="button" class="btn btn-primary btn-sm" onclick="shareDirect('telegram')">
             <i data-lucide="send" aria-hidden="true" width="15" height="15"></i>
             <span data-i18n="modal_btn_tg">텔레그램 전송</span>
+          </button>
+          <button type="button" class="btn btn-kakao btn-sm" onclick="shareDirect('kakao')">
+            <i data-lucide="message-circle" aria-hidden="true" width="15" height="15"></i>
+            <span data-i18n="modal_btn_kakao">카카오톡 전송</span>
           </button>
           <button type="button" class="btn btn-ghost-light btn-sm" onclick="closeDocModal()" aria-label="Close Modal">
             <i data-lucide="x" aria-hidden="true" width="16" height="16"></i>
@@ -2241,6 +2305,7 @@
               <button type="button" class="pdfv-btn" onclick="downloadOfficialPdf()" data-i18n="pdf_download">PDF 다운로드</button>
             </div>
           </div>
+          <div id="pdfv-note" class="pdfv-note" data-i18n="pdf_ko_only" hidden></div>
           <div id="pdfv-scroll" class="pdfv-scroll" tabindex="0">
             <div id="pdf-pages"></div>
             <div id="pdfv-status" class="pdfv-status" role="status"></div>
@@ -2250,6 +2315,28 @@
         <!-- PDF Paper Sheet Container -->
         <div id="modal-pdf-content" class="pdf-paper"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Print / Share dialog -->
+  <div id="share-dialog" class="sd-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="sd-title">
+    <div class="sd-box">
+      <div class="sd-head">
+        <h3 id="sd-title" data-i18n="dlg_title">인쇄 · 전송</h3>
+        <button type="button" class="sd-x" onclick="closeShareDialog()" aria-label="Close">&#10005;</button>
+      </div>
+      <p class="sd-target"><span data-i18n="dlg_target">대상</span>: <strong id="sd-target-name"></strong></p>
+      <div class="sd-grid">
+        <button type="button" class="sd-act" onclick="shareAct('print')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span data-i18n="dlg_print">인쇄</span></button>
+        <button type="button" class="sd-act" onclick="shareAct('pdf')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 12v6"/><path d="m9 15 3 3 3-3"/></svg><span data-i18n="dlg_pdf">PDF로 저장</span></button>
+        <button type="button" class="sd-act sd-tg" onclick="shareAct('telegram')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg><span data-i18n="dlg_tg">텔레그램</span></button>
+        <button type="button" class="sd-act sd-kakao" onclick="shareAct('kakao')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg><span data-i18n="dlg_kakao">카카오톡</span></button>
+        <button type="button" class="sd-act" onclick="shareAct('copy')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span data-i18n="dlg_copy">내용 복사</span></button>
+        <button type="button" class="sd-act" id="sd-file" onclick="shareAct('file')" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg><span data-i18n="dlg_file">PDF 파일 공유</span></button>
+      </div>
+      <p class="sd-hint" id="sd-hint" data-i18n="dlg_pdf_hint">인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 선택하세요.</p>
+      <label class="sd-label" for="sd-preview" data-i18n="dlg_preview">전송 내용 미리보기</label>
+      <textarea id="sd-preview" class="sd-preview" readonly rows="7"></textarea>
     </div>
   </div>
 
@@ -2294,6 +2381,22 @@
         nav_checklist: `체크리스트`,
         nav_org: `조직현황`,
         nav_orgchart: `조직도`,
+        dlg_title: `인쇄 · 전송`,
+        dlg_target: `대상`,
+        dlg_print: `인쇄`,
+        dlg_pdf: `PDF로 저장`,
+        dlg_pdf_hint: `인쇄 창에서 대상(프린터)을 "PDF로 저장"으로 선택하세요.`,
+        dlg_tg: `텔레그램`,
+        dlg_kakao: `카카오톡`,
+        dlg_copy: `내용 복사`,
+        dlg_file: `PDF 파일 공유`,
+        dlg_preview: `전송 내용 미리보기`,
+        toast_kakao_copy: `내용을 복사했습니다. 카카오톡 대화창에 붙여넣기 하세요.`,
+        btn_back: `돌아가기`,
+        modal_btn_kakao: `카카오톡 전송`,
+        html_edition_note: `※ 사업계획서 원본 PDF는 한국어로만 제공됩니다. 아래는 마스터플랜 데이터를 기준으로 한 번역 편집본이며, 인쇄·PDF 저장·전송이 가능합니다.`,
+        pdf_ko_only: `※ 이 원본 PDF는 한국어 문서입니다. 영어·크메르어는 위의 "사업계획서 전문" / "5개년 재무·자금집행계획" 탭(번역 편집본)을 이용하세요.`,
+        toast_printing: `인쇄 문서를 준비하는 중입니다…`,
         pwa_install: `📲 앱 설치`,
         pwa_ios_hint: `Safari 하단 공유(□↑) 버튼 → "홈 화면에 추가"를 눌러 설치하세요.`,
         sec_orgchart_title: `7. 캄보디아 프로젝트 조직도`,
@@ -2442,6 +2545,22 @@
         nav_checklist: `Checklist`,
         nav_org: `Organization`,
         nav_orgchart: `Org Chart`,
+        dlg_title: `Print · Share`,
+        dlg_target: `Target`,
+        dlg_print: `Print`,
+        dlg_pdf: `Save as PDF`,
+        dlg_pdf_hint: `In the print dialog, choose “Save as PDF” as the destination.`,
+        dlg_tg: `Telegram`,
+        dlg_kakao: `KakaoTalk`,
+        dlg_copy: `Copy text`,
+        dlg_file: `Share PDF file`,
+        dlg_preview: `Message preview`,
+        toast_kakao_copy: `Text copied. Paste it into a KakaoTalk chat.`,
+        btn_back: `Back`,
+        modal_btn_kakao: `Send via KakaoTalk`,
+        html_edition_note: `Note: the original business-plan PDF exists only in Korean. Below is a translated edition built from the master-plan data; you can print it, save it as PDF, or send it.`,
+        pdf_ko_only: `Note: this original PDF is a Korean-language document. For English or Khmer, use the “Business Plan” / “5-Year Plan” tabs above (translated edition).`,
+        toast_printing: `Preparing the document for printing…`,
         pwa_install: `📲 Install App`,
         pwa_ios_hint: `In Safari tap Share (□↑) → "Add to Home Screen" to install.`,
         sec_orgchart_title: `7. Cambodia Project Organization Chart`,
@@ -2590,6 +2709,22 @@
         nav_checklist: `បញ្ជីត្រួតពិនិត្យ`,
         nav_org: `រចនាសម្ព័ន្ធ`,
         nav_orgchart: `តារាងរចនាសម្ព័ន្ធ`,
+        dlg_title: `បោះពុម្ព · ផ្ញើ`,
+        dlg_target: `គោលដៅ`,
+        dlg_print: `បោះពុម្ព`,
+        dlg_pdf: `រក្សាទុកជា PDF`,
+        dlg_pdf_hint: `ក្នុងផ្ទាំងបោះពុម្ព សូមជ្រើសរើស “Save as PDF” ជាគោលដៅ។`,
+        dlg_tg: `Telegram`,
+        dlg_kakao: `KakaoTalk`,
+        dlg_copy: `ចម្លងអត្ថបទ`,
+        dlg_file: `ចែករំលែកឯកសារ PDF`,
+        dlg_preview: `មើលសារជាមុន`,
+        toast_kakao_copy: `បានចម្លងអត្ថបទ។ សូមបិទភ្ជាប់ក្នុងការជជែក KakaoTalk។`,
+        btn_back: `ត្រឡប់ក្រោយ`,
+        modal_btn_kakao: `ផ្ញើតាម KakaoTalk`,
+        html_edition_note: `ចំណាំ៖ ឯកសារ PDF ដើមនៃផែនការអាជីវកម្មមានតែជាភាសាកូរ៉េប៉ុណ្ណោះ។ ខាងក្រោមជាកំណែបកប្រែដែលបង្កើតពីទិន្នន័យផែនការមេ ហើយអាចបោះពុម្ព រក្សាទុកជា PDF ឬផ្ញើបាន។`,
+        pdf_ko_only: `ចំណាំ៖ PDF ដើមនេះជាឯកសារភាសាកូរ៉េ។ សម្រាប់ភាសាអង់គ្លេស ឬខ្មែរ សូមប្រើផ្ទាំង “ផែនការអាជីវកម្ម” / “ផែនការ ៥ ឆ្នាំ” ខាងលើ (កំណែបកប្រែ)។`,
+        toast_printing: `កំពុងរៀបចំឯកសារសម្រាប់បោះពុម្ព…`,
         pwa_install: `📲 ដំឡើងកម្មវិធី`,
         pwa_ios_hint: `នៅក្នុង Safari ចុច Share (□↑) → "Add to Home Screen" ដើម្បីដំឡើង។`,
         sec_orgchart_title: `៧. តារាងរចនាសម្ព័ន្ធគម្រោងកម្ពុជា`,
@@ -3656,7 +3791,7 @@
 
           <div class="pdf-section">
             <h4>${lang === 'en' ? '4. 5 Core Bank & ODI Document Packages' : (lang === 'km' ? '៤. កញ្ចប់ឯកសារស្នូលទាំង ៥' : '4. 캄보디아 은행·한국 ODI 5대 핵심 서류군')}</h4>
-            <p>1) 캄보디아 법인 기본 서류 (MOC, M&A, UBO, TIN, Patent Tax) · 2) 사업 타당성·재무 서류 (5개년 Capex/Opex, P&L, DSCR) · 3) 토지·시공 BOQ (8,228 m² 권리증명, 동방건설 클린룸 도면, EIA) · 4) CDC QIP 및 보건부(MOH) 인허가 · 5) 자금출처(SOF)·LOC·한국 ODI 신고 수리서·SWIFT 전문 (USD 10만 달러 초과 AML/KYC 대응).</p>
+            <p>${lang === 'en' ? "1) Cambodian entity basics (MOC, M&A, UBO, TIN, Patent Tax) · 2) Business feasibility & financial documents (5-year Capex/Opex, P&L, DSCR) · 3) Land & construction BOQ (8,228 m² title evidence, Dongbang Construction cleanroom drawings, EIA) · 4) CDC QIP and Ministry of Health (MOH) permits · 5) Source of funds (SOF), LOC, Korean ODI filing acceptance and SWIFT messages (AML/KYC response for transfers above USD 100,000)." : (lang === 'km' ? "១) ឯកសារមូលដ្ឋានរបស់សហគ្រាសកម្ពុជា (MOC, M&A, UBO, TIN, Patent Tax) · ២) ឯកសារលទ្ធភាពអាជីវកម្ម និងហិរញ្ញវត្ថុ (Capex/Opex ៥ ឆ្នាំ, P&L, DSCR) · ៣) ដី និង BOQ សំណង់ (ភស្តុតាងកម្មសិទ្ធិដី 8,228 m², ប្លង់បន្ទប់ស្អាត Dongbang Construction, EIA) · ៤) CDC QIP និងការអនុញ្ញាតពីក្រសួងសុខាភិបាល (MOH) · ៥) ប្រភពមូលនិធិ (SOF), LOC, លិខិតទទួលស្គាល់ការប្រកាស ODI កូរ៉េ និងសារ SWIFT (ឆ្លើយតប AML/KYC សម្រាប់ការផ្ទេរលើស USD 100,000)។" : "1) 캄보디아 법인 기본 서류 (MOC, M&A, UBO, TIN, Patent Tax) · 2) 사업 타당성·재무 서류 (5개년 Capex/Opex, P&L, DSCR) · 3) 토지·시공 BOQ (8,228 m² 권리증명, 동방건설 클린룸 도면, EIA) · 4) CDC QIP 및 보건부(MOH) 인허가 · 5) 자금출처(SOF)·LOC·한국 ODI 신고 수리서·SWIFT 전문 (USD 10만 달러 초과 AML/KYC 대응).")}</p>
           </div>
         `;
       } else {
@@ -3753,7 +3888,7 @@
 
           <div class="pdf-section">
             <h4>${lang === 'en' ? '3. Source Audit Note [Check Required]' : (lang === 'km' ? '៣. កំណត់សម្គាល់ផ្ទៀងផ្ទាត់ [ត្រូវការបញ្ជាក់]' : '3. 원천 자료 재검증 주석 [확인 필요]')}</h4>
-            <p>※ 마스터플랜 내 연간 3,024명 × $165,000 ≈ $500M 매출 가정은 하단 단가 주석(35% $10,000 / 65% $20,000)과 산식 불일치가 있으므로, 여신 심사 시 보수적 시나리오 재산정 및 금리·LTV 확정이 필요합니다.</p>
+            <p>${lang === 'en' ? "※ The master-plan assumption of 3,024 patients per year × $165,000 ≈ $500M in revenue is inconsistent with the unit-price note below (35% at $10,000 / 65% at $20,000); a conservative scenario recalculation and confirmation of the interest rate and LTV are required during credit review." : (lang === 'km' ? "※ ការសន្មតក្នុងផែនការមេ ៖ អតិថិជន ៣,០២៤ នាក់ក្នុងមួយឆ្នាំ × $165,000 ≈ $500M ចំណូល មិនស៊ីគ្នាជាមួយកំណត់សម្គាល់តម្លៃឯកតាខាងក្រោម (៣៥% $10,000 / ៦៥% $20,000)។ ដូច្នេះត្រូវគណនាឡើងវិញតាមសេណារីយ៉ូប្រុងប្រយ័ត្ន និងបញ្ជាក់អត្រាការប្រាក់ និង LTV ក្នុងអំឡុងពេលពិនិត្យឥណទាន។" : "※ 마스터플랜 내 연간 3,024명 × $165,000 ≈ $500M 매출 가정은 하단 단가 주석(35% $10,000 / 65% $20,000)과 산식 불일치가 있으므로, 여신 심사 시 보수적 시나리오 재산정 및 금리·LTV 확정이 필요합니다.")}</p>
           </div>
         `;
       }
@@ -4501,6 +4636,347 @@
     }, { rootMargin: '-30% 0px -60% 0px' });
     secs.forEach(function (s) { io.observe(s); });
   }
+})();
+</script>
+
+<script>
+/* ===== Translation completion, print / share, modal fixes ===== */
+(function () {
+  'use strict';
+  var HAN = /[가-힣]/;
+  var OC = {"동방건설 (Dongbang Construction)":{"en":"Dongbang Construction","km":"Dongbang Construction"},"ISSCA / IRMA · 400+ 협력 종합병원":{"en":"ISSCA / IRMA · 400+ partner general hospitals","km":"ISSCA / IRMA · មន្ទីរពេទ្យទូទៅដៃគូជាង 400"},"캄보디아 바이오 R&D · GMP 캠퍼스 및 아시아 네트워크 구축 조직도": {"en": "Cambodia Bio R&D · GMP Campus & Asia Network Organization Chart", "km": "តារាងរចនាសម្ព័ន្ធមជ្ឈមណ្ឌល R&D · GMP ជីវសាស្ត្រកម្ពុជា និងបណ្តាញអាស៊ី"}, "경영·사업 총괄": {"en": "Management & Business Leadership", "km": "ការគ្រប់គ្រងទូទៅ និងអាជីវកម្ម"}, "기술·품질·규제": {"en": "Technology · Quality · Regulatory", "km": "បច្ចេកវិទ្យា · គុណភាព · បទប្បញ្ញត្តិ"}, "투자·지원·외부 파트너": {"en": "Investment · Support · External Partners", "km": "ការវិនិយោគ · ការគាំទ្រ · ដៃគូខាងក្រៅ"}, "MIRAE BIO MEDICINE 프로젝트 운영위원회": {"en": "MIRAE BIO MEDICINE Project Steering Committee", "km": "គណៈកម្មាធិការដឹកនាំគម្រោង MIRAE BIO MEDICINE"}, "그룹 차원의 투자·사업방향 승인 · 주요 예산 및 핵심 계약 의사결정 · 경영성과 감독": {"en": "Approves group-level investment and business direction · Decides major budgets and key contracts · Oversees management performance", "km": "អនុម័តទិសដៅវិនិយោគ និងអាជីវកម្មកម្រិតក្រុម · សម្រេចលើថវិកាសំខាន់ និងកិច្ចសន្យាស្នូល · ត្រួតពិនិត្យលទ្ធផលគ្រប់គ្រង"}, "CHOI JUN WAN · 최준완": {"en": "CHOI JUN WAN (최준완)", "km": "CHOI JUN WAN (최준완)"}, "MIRAE BIO MEDICINE CO., LTD. 대표이사": {"en": "Chief Executive Officer, MIRAE BIO MEDICINE CO., LTD.", "km": "នាយកប្រតិបត្តិ MIRAE BIO MEDICINE CO., LTD."}, "그룹 전략 · 투자자 및 본사 의사결정 · 아시아 사업 네트워크 총괄": {"en": "Group strategy · Investor and headquarters decision-making · Oversight of the Asia business network", "km": "យុទ្ធសាស្ត្រក្រុម · ការសម្រេចចិត្តរបស់វិនិយោគិន និងការិយាល័យកណ្តាល · ត្រួតពិនិត្យបណ្តាញអាជីវកម្មអាស៊ី"}, "LEE, MYOUNG GU · 이명구": {"en": "LEE, MYOUNG GU (이명구)", "km": "LEE, MYOUNG GU (이명구)"}, "동방건설(DONGBANG CONSTRUCTION) 캄보디아 대표": {"en": "Cambodia Representative, DONGBANG CONSTRUCTION", "km": "ប្រធានតំណាង DONGBANG CONSTRUCTION ប្រចាំកម្ពុជា"}, "캄보디아 프로젝트 총괄책임자 · 현지 사업 실행 총괄": {"en": "Cambodia Project Executive · Overall lead for on-site project execution", "km": "ប្រធានគម្រោងកម្ពុជា · ទទួលខុសត្រូវទូទៅលើការអនុវត្តគម្រោងនៅមូលដ្ឋាន"}, "MIRAE BIO MEDICINE 캄보디아 바이오·재생의학 R&D·GMP 캠퍼스 사업의 현지 총괄 책임자로서": {"en": "As the on-site executive responsible for the MIRAE BIO MEDICINE Cambodia Bio · Regenerative Medicine R&D · GMP Campus project,", "km": "ក្នុងនាមជាប្រធានទទួលខុសត្រូវនៅមូលដ្ឋានសម្រាប់គម្រោងមជ្ឈមណ្ឌល R&D · GMP ជីវសាស្ត្រ និងឱសថបង្កើតឡើងវិញ របស់ MIRAE BIO MEDICINE នៅកម្ពុជា"}, "사업계획, 5개년 자금집행계획, 조직·인허가·부지·설계·시공 및 현지 파트너 협업을 통합 조정": {"en": "integrates and coordinates the business plan, 5-year funding execution plan, organization, permits, land, design, construction, and collaboration with local partners", "km": "ធ្វើសមាហរណកម្ម និងសម្របសម្រួលផែនការអាជីវកម្ម ផែនការអនុវត្តថវិកា ៥ ឆ្នាំ រចនាសម្ព័ន្ធ ការអនុញ្ញាត ដីធ្លី ការរចនា ការសាងសង់ និងកិច្ចសហការជាមួយដៃគូក្នុងស្រុក"}, "① 사업기획·투자 실행": {"en": "① Business Planning · Investment Execution", "km": "① ផែនការអាជីវកម្ម · ការអនុវត្តវិនិយោគ"}, "사업계획서 및 5개년 실행 로드맵 조정, 투자유치·은행심사 자료 준비 지원": {"en": "Coordinates the business plan and 5-year execution roadmap; supports preparation of investor and bank-review materials", "km": "សម្របសម្រួលផែនការអាជីវកម្ម និងផែនទីបង្ហាញផ្លូវ ៥ ឆ្នាំ · គាំទ្រការរៀបចំឯកសារទាក់ទាញវិនិយោគ និងពិនិត្យឥណទានធនាគារ"}, "② 자금·일정·성과 통합관리": {"en": "② Integrated Management of Funds · Schedule · Performance", "km": "② ការគ្រប់គ្រងរួមនៃថវិកា · កាលវិភាគ · លទ្ធផល"}, "단계별 예산·마일스톤·공정·원가·리스크 점검, 증빙 기반 집행체계 조율": {"en": "Reviews budgets, milestones, progress, costs, and risks by phase; coordinates an evidence-based disbursement system", "km": "ត្រួតពិនិត្យថវិកា ដំណាក់កាលសំខាន់ វឌ្ឍនភាព ថ្លៃដើម និងហានិភ័យតាមដំណាក់កាល · សម្របសម្រួលប្រព័ន្ធបើកផ្តល់ថវិកាដោយផ្អែកលើឯកសារបញ្ជាក់"}, "③ 캄보디아 현지 대외협력": {"en": "③ Cambodia Local External Relations", "km": "③ ទំនាក់ទំនងខាងក្រៅនៅកម្ពុជា"}, "부지·정부기관·CDC QIP·인허가 실무 및 설계·시공·현지 협력사 조정": {"en": "Handles land, government agencies, CDC QIP and permitting work; coordinates design, construction, and local partners", "km": "ការងារដីធ្លី ស្ថាប័នរដ្ឋ CDC QIP និងការអនុញ្ញាត · សម្របសម្រួលការរចនា ការសាងសង់ និងដៃគូក្នុងស្រុក"}, "캄보디아 통합 프로젝트 관리실": {"en": "Cambodia Integrated Project Management Office (PMO)", "km": "ការិយាល័យគ្រប់គ្រងគម្រោងរួមកម្ពុជា (PMO)"}, "LEE, MYOUNG GU 총괄책임자 직속 실행·조정 조직": {"en": "Execution and coordination body reporting directly to Project Executive LEE, MYOUNG GU", "km": "អង្គភាពអនុវត្ត និងសម្របសម្រួល ក្រោមឱវាទផ្ទាល់របស់ប្រធានគម្រោង LEE, MYOUNG GU"}, "6대 실행 본부의 일정·예산·성과·이슈를 통합 관리하고 MIRAE 본사에 정기 보고": {"en": "Consolidates the schedule, budget, performance, and issues of the six core divisions and reports regularly to MIRAE headquarters", "km": "គ្រប់គ្រងកាលវិភាគ ថវិកា លទ្ធផល និងបញ្ហារបស់នាយកដ្ឋានស្នូលទាំង ៦ រួមគ្នា ហើយរាយការណ៍ជាប្រចាំទៅការិយាល័យកណ្តាល MIRAE"}, "CFO / 재무통제 책임자": {"en": "CFO / Financial Control Officer", "km": "CFO / អ្នកទទួលខុសត្រូវត្រួតពិនិត្យហិរញ្ញវត្ថុ"}, "투자금 조달·회계·현금흐름·집행 증빙": {"en": "Capital raising · Accounting · Cash flow · Disbursement evidence", "km": "ការរៀបចំមូលនិធិ · គណនេយ្យ · លំហូរសាច់ប្រាក់ · ភស្តុតាងនៃការបើកផ្តល់ថវិកា"}, "재무 독립성 유지 및 본사/운영위원회 보고": {"en": "Maintains financial independence; reports to headquarters and the Steering Committee", "km": "រក្សាឯករាជ្យភាពហិរញ្ញវត្ថុ · រាយការណ៍ទៅការិយាល័យកណ្តាល និងគណៈកម្មាធិការដឹកនាំ"}, "그룹 기술·품질 자문": {"en": "Group Technology & Quality Advisory", "km": "អ្នកប្រឹក្សាបច្ចេកទេស និងគុណភាពរបស់ក្រុម"}, "MIRAE BIO MEDICINE · MIRAE N MEDI 연계": {"en": "Linked with MIRAE BIO MEDICINE · MIRAE N MEDI", "km": "ភ្ជាប់ជាមួយ MIRAE BIO MEDICINE · MIRAE N MEDI"}, "기술 기준·GMP·품질 전문성 지원": {"en": "Provides technical standards, GMP, and quality expertise", "km": "ផ្តល់ជំនាញស្តង់ដារបច្ចេកទេស GMP និងគុណភាព"}, "본부장·현지 실행팀": {"en": "Division Heads · Local Execution Teams", "km": "ប្រធាននាយកដ្ឋាន · ក្រុមអនុវត្តក្នុងស្រុក"}, "각 실행 본부 책임자 및 캄보디아 실무조직": {"en": "Heads of each core division and the Cambodia operating organization", "km": "ប្រធាននាយកដ្ឋានស្នូលនីមួយៗ និងអង្គភាពប្រតិបត្តិការនៅកម្ពុជា"}, "총괄책임자에게 진행상황·현안 보고": {"en": "Report progress and issues to the Project Executive", "km": "រាយការណ៍វឌ្ឍនភាព និងបញ្ហាទៅប្រធានគម្រោង"}, "권한 구분: LEE, MYOUNG GU는 캄보디아 현지 프로젝트의 통합 실행·조정 책임자이며, MIRAE BIO MEDICINE 법인의 법정 대표권·이사회 고유 권한 및 CFO의 독립 재무통제 권한을 대체하지 않습니다.": {"en": "Division of authority: LEE, MYOUNG GU is the integrated execution and coordination lead for the local Cambodia project; this does not replace the statutory representation of MIRAE BIO MEDICINE CO., LTD., the Board’s own authority, or the CFO’s independent financial control authority.", "km": "ការបែងចែកសិទ្ធិអំណាច៖ LEE, MYOUNG GU ជាអ្នកទទួលខុសត្រូវលើការអនុវត្ត និងសម្របសម្រួលរួមនៃគម្រោងនៅកម្ពុជា ហើយមិនជំនួសសិទ្ធិតំណាងស្របច្បាប់របស់ MIRAE BIO MEDICINE CO., LTD. សិទ្ធិផ្ទាល់របស់ក្រុមប្រឹក្សាភិបាល និងសិទ្ធិត្រួតពិនិត្យហិរញ្ញវត្ថុឯករាជ្យរបស់ CFO ឡើយ។"}, "6대 실행 본부 · SIX CORE DIVISIONS": {"en": "Six Core Execution Divisions", "km": "នាយកដ្ឋានអនុវត្តស្នូលទាំង ៦"}, "① GMP 제조 · R&D 본부": {"en": "① GMP Manufacturing · R&D Division", "km": "① នាយកដ្ឋានផលិតកម្ម GMP · R&D"}, "본부장 / GMP·연구 총괄 (선임)": {"en": "Division Head / GMP & Research Lead (Senior)", "km": "ប្រធាននាយកដ្ឋាន / ប្រធាន GMP និងស្រាវជ្រាវ (ជាន់ខ្ពស់)"}, "줄기세포 연구·분석 플랫폼": {"en": "Stem cell research & analytics platform", "km": "វេទិកាស្រាវជ្រាវ និងវិភាគកោសិកាដើម"}, "세포 공정개발·스케일업·처리": {"en": "Cell process development, scale-up & processing", "km": "ការអភិវឌ្ឍដំណើរការកោសិកា ការពង្រីកទំហំ និងការកែច្នៃ"}, "GMP 제조·클린룸 운영": {"en": "GMP manufacturing & cleanroom operations", "km": "ផលិតកម្ម GMP និងប្រតិបត្តិការបន្ទប់ស្អាត"}, "세포 뱅킹·초저온 보관·추적성": {"en": "Cell banking, cryogenic storage & traceability", "km": "ធនាគារកោសិកា ការរក្សាទុកក្នុងសីតុណ្ហភាពទាបខ្លាំង និងការតាមដានប្រភព"}, "장비·디지털 시스템·밸리데이션": {"en": "Equipment, digital systems & validation", "km": "ឧបករណ៍ ប្រព័ន្ធឌីជីថល និងការបញ្ជាក់សុពលភាព"}, "기술이전·현지 전문인력 교육": {"en": "Technology transfer & local workforce training", "km": "ការផ្ទេរបច្ចេកវិទ្យា និងបណ្តុះបណ្តាលកម្លាំងពលកម្មជំនាញក្នុងស្រុក"}, "② QA · QC · 인허가 · EHS 본부": {"en": "② QA · QC · Regulatory · EHS Division", "km": "② នាយកដ្ឋាន QA · QC · បទប្បញ្ញត្តិ · EHS"}, "품질책임자 / QA·QC·RA 총괄 (선임)": {"en": "Head of Quality / QA·QC·RA Lead (Senior)", "km": "ប្រធានគុណភាព / ប្រធាន QA·QC·RA (ជាន់ខ្ពស់)"}, "QA 품질시스템·문서·변경관리": {"en": "QA quality system, documentation & change control", "km": "ប្រព័ន្ធគុណភាព QA ឯកសារ និងការគ្រប់គ្រងការផ្លាស់ប្តូរ"}, "QC 시험·분석법·환경 모니터링": {"en": "QC testing, analytical methods & environmental monitoring", "km": "ការធ្វើតេស្ត QC វិធីសាស្ត្រវិភាគ និងការតាមដានបរិស្ថាន"}, "GMP 적격성평가·IQ/OQ/PQ": {"en": "GMP qualification · IQ/OQ/PQ", "km": "ការវាយតម្លៃលក្ខណៈសម្បត្តិ GMP · IQ/OQ/PQ"}, "보건부 연구·실험실 관련 인허가": {"en": "Ministry of Health research & laboratory permits", "km": "ការអនុញ្ញាតស្រាវជ្រាវ និងមន្ទីរពិសោធន៍ពីក្រសួងសុខាភិបាល"}, "환경영향·바이오 폐기물·안전관리": {"en": "Environmental impact, biological waste & safety management", "km": "ផលប៉ះពាល់បរិស្ថាន កាកសំណល់ជីវសាស្ត្រ និងការគ្រប់គ្រងសុវត្ថិភាព"}, "규제기관 실사·시정예방조치(CAPA)": {"en": "Regulatory inspections & corrective/preventive actions (CAPA)", "km": "ការត្រួតពិនិត្យពីស្ថាប័នបទប្បញ្ញត្តិ និងសកម្មភាពកែតម្រូវ/បង្ការ (CAPA)"}, "③ 건설 · 시설관리 PMO 본부": {"en": "③ Construction · Facility Management PMO Division", "km": "③ នាយកដ្ឋាន PMO សំណង់ · គ្រប់គ្រងសម្ភារៈ"}, "LEE 총괄책임자 직속 실행축 · 동방건설 캄보디아 조직 연계": {"en": "Execution axis reporting directly to Project Executive LEE · Linked with the Dongbang Construction Cambodia organization", "km": "អ័ក្សអនុវត្តក្រោមឱវាទផ្ទាល់ប្រធានគម្រោង LEE · ភ្ជាប់ជាមួយអង្គភាព Dongbang Construction ប្រចាំកម្ពុជា"}, "부지 실사·토지/임대 실무 지원": {"en": "Site due diligence · Land/lease practical support", "km": "ការត្រួតពិនិត្យទីតាំង · ការគាំទ្រការងារដីធ្លី/ជួល"}, "마스터플랜·건축·클린룸 설계 조정": {"en": "Master plan, architecture & cleanroom design coordination", "km": "ការសម្របសម្រួលផែនការមេ ស្ថាបត្យកម្ម និងការរចនាបន្ទប់ស្អាត"}, "EPC/CM·시공사·공정·원가 관리": {"en": "EPC/CM, contractor, schedule & cost management", "km": "ការគ្រប់គ្រង EPC/CM ម្ចាស់ការដ្ឋាន កាលវិភាគ និងថ្លៃដើម"}, "전력·공조·용수·폐수·유틸리티": {"en": "Power, HVAC, water, wastewater & utilities", "km": "អគ្គិសនី ម៉ាស៊ីនត្រជាក់ ទឹក ទឹកស្អុយ និងបណ្តាញឧបត្ថម្ភ"}, "장비 반입·설치·시운전 일정 관리": {"en": "Equipment delivery, installation & commissioning schedule", "km": "ការគ្រប់គ្រងកាលវិភាគនាំចូល ដំឡើង និងដំណើរការសាកល្បងឧបករណ៍"}, "기성검수·준공·시설 유지보수": {"en": "Progress inspection, completion & facility maintenance", "km": "ការត្រួតពិនិត្យវឌ្ឍនភាព ការបញ្ចប់ និងការថែទាំហេដ្ឋារចនាសម្ព័ន្ធ"}, "④ 해외 허브 · 웰니스 연계 본부": {"en": "④ Overseas Hubs · Wellness Linkage Division", "km": "④ នាយកដ្ឋានមជ្ឈមណ្ឌលក្រៅប្រទេស · សុខភាព"}, "해외사업 본부장 / 허브 운영 총괄 (선임)": {"en": "Head of Overseas Business / Hub Operations Lead (Senior)", "km": "ប្រធានអាជីវកម្មក្រៅប្រទេស / ប្រធានប្រតិបត្តិការមជ្ឈមណ្ឌល (ជាន់ខ្ពស់)"}, "한국·말레이시아·중국/홍콩 허브": {"en": "Korea · Malaysia · China/Hong Kong hubs", "km": "មជ្ឈមណ្ឌលកូរ៉េ · ម៉ាឡេស៊ី · ចិន/ហុងកុង"}, "일본·베트남·인도네시아·싱가포르 연계": {"en": "Japan · Vietnam · Indonesia · Singapore linkage", "km": "ការតភ្ជាប់ជប៉ុន · វៀតណាម · ឥណ្ឌូនេស៊ី · សិង្ហបុរី"}, "고객 문의·상담·예약·스크리닝 연계": {"en": "Customer inquiries, consultation, booking & screening linkage", "km": "ការតភ្ជាប់សំណួរអតិថិជន ការប្រឹក្សា ការកក់ និងការពិនិត្យសុខភាព"}, "시니어 웰니스·컨시어지·관광 운영": {"en": "Senior wellness, concierge & tourism operations", "km": "ប្រតិបត្តិការសុខភាពជនជាតិចាស់ សេវាអមដំណើរ និងទេសចរណ៍"}, "제휴 병원·전문의 네트워크 관리": {"en": "Partner hospital & specialist network management", "km": "ការគ្រប់គ្រងបណ្តាញមន្ទីរពេទ្យដៃគូ និងគ្រូពេទ្យឯកទេស"}, "고객 사후관리·개인정보 보호": {"en": "Customer aftercare & personal data protection", "km": "ការថែទាំអតិថិជនក្រោយសេវា និងការការពារទិន្នន័យផ្ទាល់ខ្លួន"}, "⑤ 재무 · 회계 · 법무 · 컴플라이언스 본부": {"en": "⑤ Finance · Accounting · Legal · Compliance Division", "km": "⑤ នាយកដ្ឋានហិរញ្ញវត្ថុ · គណនេយ្យ · ច្បាប់ · អនុលោមភាព"}, "CFO 기능책임 · 총괄책임자와 집행 일정 협의 / 본사 재무보고": {"en": "CFO functional lead · Coordinates disbursement schedule with the Project Executive / financial reporting to headquarters", "km": "ទទួលខុសត្រូវមុខងារ CFO · ពិភាក្សាកាលវិភាគបើកថវិកាជាមួយប្រធានគម្រោង / រាយការណ៍ហិរញ្ញវត្ថុទៅការិយាល័យកណ្តាល"}, "USD 80M 캄보디아 투자예산 관리": {"en": "USD 80M Cambodia investment budget management", "km": "ការគ្រប់គ្រងថវិកាវិនិយោគ USD 80M នៅកម្ពុជា"}, "Equity·Debt·주주대여금 조달 지원": {"en": "Support for equity, debt & shareholder-loan funding", "km": "គាំទ្រការរៀបចំមូលធន ឥណទាន និងប្រាក់កម្ចីពីម្ចាស់ភាគហ៊ុន"}, "은행 여신·담보·투자자 실사 대응": {"en": "Bank credit, collateral & investor due-diligence response", "km": "ឆ្លើយតបឥណទានធនាគារ ទ្រព្យធានា និងការត្រួតពិនិត្យលម្អិតរបស់វិនិយោគិន"}, "마일스톤별 집행·증빙·에스크로 통제": {"en": "Milestone-based disbursement, evidence & escrow control", "km": "ការបើកថវិកាតាមដំណាក់កាល ភស្តុតាង និងការត្រួតពិនិត្យគណនី Escrow"}, "회계·세무·결산·현금흐름 관리": {"en": "Accounting, tax, closing & cash-flow management", "km": "គណនេយ្យ ពន្ធដារ ការបិទបញ្ជី និងការគ្រប់គ្រងលំហូរសាច់ប្រាក់"}, "CDC QIP·계약·법률·외환 컴플라이언스": {"en": "CDC QIP, contracts, legal & foreign-exchange compliance", "km": "CDC QIP កិច្ចសន្យា ច្បាប់ និងអនុលោមភាពប្តូរប្រាក់បរទេស"}, "⑥ 경영지원 · 인사 · 현지 운영 본부": {"en": "⑥ Management Support · HR · Local Operations Division", "km": "⑥ នាយកដ្ឋានគាំទ្រគ្រប់គ្រង · ធនធានមនុស្ស · ប្រតិបត្តិការក្នុងស្រុក"}, "현지 운영책임자 · 총괄책임자 지휘 아래 실행": {"en": "Local Operations Manager · Executes under the direction of the Project Executive", "km": "ប្រធានប្រតិបត្តិការក្នុងស្រុក · អនុវត្តក្រោមការដឹកនាំរបស់ប្រធានគម្រោង"}, "인사·채용·급여·노무·총무": {"en": "HR, recruitment, payroll, labor & general affairs", "km": "ធនធានមនុស្ស ការជ្រើសរើស បៀវត្សរ៍ ពលកម្ម និងរដ្ឋបាលទូទៅ"}, "현지 행정·대관·문서관리": {"en": "Local administration, government relations & document control", "km": "រដ្ឋបាលក្នុងស្រុក ទំនាក់ទំនងអាជ្ញាធរ និងការគ្រប់គ្រងឯកសារ"}, "구매·조달·재고·물류 지원": {"en": "Purchasing, procurement, inventory & logistics support", "km": "គាំទ្រការទិញ លទ្ធកម្ម ស្តុក និងភស្តុភារ"}, "현지 직원 교육·통역·업무지원": {"en": "Local staff training, interpretation & operational support", "km": "ការបណ្តុះបណ្តាលបុគ្គលិកក្នុងស្រុក បកប្រែ និងគាំទ្រការងារ"}, "보안·시설 운영·일반 안전관리": {"en": "Security, facility operations & general safety", "km": "សន្តិសុខ ប្រតិបត្តិការហេដ្ឋារចនាសម្ព័ន្ធ និងសុវត្ថិភាពទូទៅ"}, "성과관리·내부보고·회의체 운영": {"en": "Performance management, internal reporting & meeting operations", "km": "ការគ្រប់គ្រងលទ្ធផល ការរាយការណ៍ផ្ទៃក្នុង និងការរៀបចំកិច្ចប្រជុំ"}, "동방건설 DONGBANG CONSTRUCTION CO., LTD.": {"en": "DONGBANG CONSTRUCTION CO., LTD.", "km": "DONGBANG CONSTRUCTION CO., LTD."}, "LEE, MYOUNG GU 캄보디아 대표가 현지 총괄책임자로서 프로젝트 실행을 지휘·조정": {"en": "Cambodia Representative LEE, MYOUNG GU directs and coordinates project execution as the on-site Project Executive", "km": "ប្រធានតំណាងប្រចាំកម្ពុជា LEE, MYOUNG GU ដឹកនាំ និងសម្របសម្រួលការអនុវត្តគម្រោង ក្នុងនាមជាប្រធានគម្រោងនៅមូលដ្ឋាន"}, "동방건설 캄보디아 지점과 한국 본사 조직을 연결하여 부지 검토, 사업기획 지원, 설계·기술지원, 자재·인력·장비 및 운영지원 기능을 통합합니다. 건축·토목, 클린룸·유틸리티 시공, 원가·공정·품질·준공관리의 구체적 계약 범위와 책임은 MIRAE 측과 별도 협약 및 계약으로 확정합니다.": {"en": "Connects the Dongbang Construction Cambodia branch with the Korean headquarters organization, integrating site review, business planning support, design and technical support, materials, labor, equipment, and operational support. The detailed contract scope and responsibilities for architecture, civil works, cleanroom and utility construction, and cost, schedule, quality, and completion management will be fixed through separate agreements and contracts with the MIRAE side.", "km": "ភ្ជាប់សាខា Dongbang Construction នៅកម្ពុជា ជាមួយអង្គភាពការិយាល័យកណ្តាលនៅកូរ៉េ ដើម្បីបញ្ចូលមុខងារពិនិត្យទីតាំង គាំទ្រផែនការអាជីវកម្ម គាំទ្រការរចនា និងបច្ចេកទេស សម្ភារៈ កម្លាំងពលកម្ម ឧបករណ៍ និងការគាំទ្រប្រតិបត្តិការ។ វិសាលភាព និងការទទួលខុសត្រូវលម្អិតនៃកិច្ចសន្យាលើស្ថាបត្យកម្ម សំណង់ស៊ីវិល ការសាងសង់បន្ទប់ស្អាត និងបណ្តាញឧបត្ថម្ភ ព្រមទាំងការគ្រប់គ្រងថ្លៃដើម កាលវិភាគ គុណភាព និងការបញ្ចប់ ត្រូវកំណត់តាមកិច្ចព្រមព្រៀង និងកិច្ចសន្យាដាច់ដោយឡែកជាមួយភាគី MIRAE។"}, "MIRAE 그룹 기술·의료 협력 네트워크": {"en": "MIRAE Group Technology & Medical Cooperation Network", "km": "បណ្តាញសហការបច្ចេកវិទ្យា និងវេជ្ជសាស្ត្រក្រុម MIRAE"}, "· 최재원 대표이사 — 의료·미용 장비 제조 및 공급 협력": {"en": "· CEO Choi Jae-won (최재원) — Medical and aesthetic equipment manufacturing and supply cooperation", "km": "· នាយកប្រតិបត្តិ Choi Jae-won (최재원) — កិច្ចសហការផលិត និងផ្គត់ផ្គង់ឧបករណ៍វេជ្ជសាស្ត្រ និងសម្រស់"}, "의료 자문진": {"en": "Medical Advisors", "km": "ក្រុមប្រឹក្សាវេជ្ជសាស្ត្រ"}, "· 이담외과 김현규·박승우·고준걸·김상윤 원장": {"en": "· Directors Kim Hyun-gyu (김현규), Park Seung-woo (박승우), Ko Jun-geol (고준걸) and Kim Sang-yoon (김상윤) of Idam Surgery (이담외과)", "km": "· វេជ្ជបណ្ឌិត Kim Hyun-gyu (김현규), Park Seung-woo (박승우), Ko Jun-geol (고준걸), Kim Sang-yoon (김상윤) នៃមន្ទីរ Idam Surgery (이담외과)"}, "· 엔터 성형외과 장진우·최율 원장 / 비포 성형외과 김동하 원장": {"en": "· Directors Jang Jin-woo (장진우) and Choi Yul (최율) of Enter Plastic Surgery (엔터 성형외과) / Director Kim Dong-ha (김동하) of Before Plastic Surgery (비포 성형외과)", "km": "· វេជ្ជបណ្ឌិត Jang Jin-woo (장진우), Choi Yul (최율) នៃ Enter Plastic Surgery (엔터 성형외과) / វេជ្ជបណ្ឌិត Kim Dong-ha (김동하) នៃ Before Plastic Surgery (비포 성형외과)"}, "제휴 의료기관은 독립된 의료기관으로서 적법한 진료·시술을 수행하며, 캄보디아 법인의 GMP 제조·연구 기능과 역할을 분리합니다.": {"en": "Partner medical institutions operate as independent institutions performing lawful treatment and procedures, and their role is kept separate from the GMP manufacturing and research functions of the Cambodian entity.", "km": "ស្ថាប័នវេជ្ជសាស្ត្រដៃគូជាស្ថាប័នឯករាជ្យដែលអនុវត្តការព្យាបាល និងនីតិវិធីស្របច្បាប់ ហើយតួនាទីរបស់ពួកគេត្រូវបានញែកដាច់ពីមុខងារផលិត GMP និងស្រាវជ្រាវរបស់សហគ្រាសនៅកម្ពុជា។"}, "조직 운영 및 책임 경계": {"en": "Organization Operation & Boundaries of Responsibility", "km": "ប្រតិបត្តិការរចនាសម្ព័ន្ធ និងព្រំដែនទំនួលខុសត្រូវ"}, "LEE, MYOUNG GU는 동방건설 캄보디아 대표이자 본 프로젝트의 캄보디아 현지 총괄책임자로서 사업계획·5개년 자금집행계획 지원, 현지 조직·인허가·부지·설계·시공 및 이해관계자 조정을 통합 관리합니다. 다만 MIRAE 법인의 법정 대표자·이사회 권한, 투자금 최종 승인 및 CFO의 독립적인 회계·자금통제 권한은 별도로 유지합니다. CFO 및 각 본부장 등 문서에서 실명이 확인되지 않는 직책은 임의로 이름을 부여하지 않았습니다. 임상 진료·시술은 프로젝트 내부 GMP 제조/R&D 조직과 분리하고 적법한 외부 의료기관 제휴 영역으로 구분합니다. 총괄책임자의 세부 위임권한·보수·계약상 책임은 당사자 간 위임장 및 프로젝트 관리계약으로 확정합니다.": {"en": "LEE, MYOUNG GU, as Dongbang Construction’s Cambodia Representative and the Cambodia on-site Project Executive for this project, integrally manages support for the business plan and 5-year funding execution plan, the local organization, permits, land, design, construction, and stakeholder coordination. However, the statutory representation and Board authority of MIRAE, final approval of investment funds, and the CFO’s independent accounting and fund-control authority are retained separately. Positions whose names are not confirmed in the documents, such as the CFO and division heads, have not been given arbitrary names. Clinical treatment and procedures are separated from the project’s internal GMP manufacturing/R&D organization and classified as the domain of lawful external medical-institution partnerships. The Project Executive’s detailed delegated authority, compensation, and contractual responsibilities will be fixed through a power of attorney and a project management agreement between the parties.", "km": "LEE, MYOUNG GU ក្នុងនាមជាប្រធានតំណាង Dongbang Construction ប្រចាំកម្ពុជា និងជាប្រធានគម្រោងនៅមូលដ្ឋាន គ្រប់គ្រងរួមនូវការគាំទ្រផែនការអាជីវកម្ម និងផែនការអនុវត្តថវិកា ៥ ឆ្នាំ រចនាសម្ព័ន្ធក្នុងស្រុក ការអនុញ្ញាត ដីធ្លី ការរចនា ការសាងសង់ និងការសម្របសម្រួលភាគីពាក់ព័ន្ធ។ ប៉ុន្តែ សិទ្ធិតំណាងស្របច្បាប់ និងសិទ្ធិក្រុមប្រឹក្សាភិបាលរបស់ MIRAE ការអនុម័តចុងក្រោយលើមូលនិធិវិនិយោគ និងសិទ្ធិត្រួតពិនិត្យគណនេយ្យ និងមូលនិធិឯករាជ្យរបស់ CFO ត្រូវបានរក្សាទុកដោយឡែក។ តួនាទីដែលមិនទាន់មានឈ្មោះច្បាស់លាស់ក្នុងឯកសារ ដូចជា CFO និងប្រធាននាយកដ្ឋាន មិនត្រូវបានដាក់ឈ្មោះដោយបំពានទេ។ ការព្យាបាល និងនីតិវិធីគ្លីនិកត្រូវញែកដាច់ពីអង្គភាព GMP/R&D ផ្ទៃក្នុងគម្រោង ហើយចាត់ទុកជាវិស័យសហការជាមួយស្ថាប័នវេជ្ជសាស្ត្រខាងក្រៅស្របច្បាប់។ សិទ្ធិប្រគល់ជូនលម្អិត ប្រាក់បំណាច់ និងការទទួលខុសត្រូវតាមកិច្ចសន្យារបស់ប្រធានគម្រោង ត្រូវកំណត់តាមលិខិតប្រគល់សិទ្ធិ និងកិច្ចព្រមព្រៀងគ្រប់គ្រងគម្រោងរវាងភាគី។"}, "인쇄·전송": {"en": "Print · Share", "km": "បោះពុម្ព · ផ្ញើ"}, "맨 위로": {"en": "Back to top", "km": "ទៅលើបំផុត"}, "홈으로": {"en": "Home", "km": "ទំព័រដើម"}, "맨 아래로": {"en": "Go to bottom", "km": "ទៅក្រោមបំផុត"}, "캄보디아 프로젝트 총괄책임자": {"en": "Cambodia Project Executive", "km": "ប្រធានគម្រោងកម្ពុជា"}};
+  var BRAND_FALLBACK = 'MIRAE BIO';
+
+  /* ---------- A. Translate leftover Korean fragments (org chart, units, tags) ---------- */
+  function bil(n) {
+    var v = parseFloat(String(n).replace(/,/g, '')) / 10;
+    var t = Math.round(v * 100) / 100;
+    return (Number.isInteger(t) ? t.toFixed(1) : String(t)) + 'B';
+  }
+  function frag(s, lang) {
+    var en = (lang === 'en');
+    s = s.replace(/약\s*₩([\d,.]+)억(?:\s*원)?/g, function (m, n) { return (en ? 'approx. ' : 'ប្រហែល ') + '₩' + bil(n); });
+    s = s.replace(/₩([\d,.]+)억(?:\s*원)?/g, function (m, n) { return '₩' + bil(n); });
+    s = s.replace(/\[확인 필요\]/g, en ? '[Check Required]' : '[ត្រូវការបញ្ជាក់]');
+    s = s.replace(/\(거치\)/g, en ? '(grace period)' : '(រយៈពេលអនុគ្រោះ)');
+    s = s.replace(/\(건설기\)/g, en ? '(construction phase)' : '(ដំណាក់កាលសំណង់)');
+    s = s.replace(/토지 세부 계약 조건/g, en ? 'Detailed land contract terms' : 'លក្ខខណ្ឌលម្អិតនៃកិច្ចសន្យាដី');
+    return s;
+  }
+  function tr(src, lang) {
+    var key = src.trim();
+    var hit = OC[key];
+    if (hit && hit[lang]) {
+      return src.match(/^\s*/)[0] + hit[lang] + src.match(/\s*$/)[0];
+    }
+    return frag(src, lang);
+  }
+  function applyL10N(root) {
+    root = root || document.body;
+    var lang = (typeof appState !== 'undefined' && appState.lang) || 'ko';
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var list = [], n;
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (t) {
+      var p = t.parentElement;
+      if (!p || /^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT)$/.test(p.tagName)) return;
+      if (p.closest('[data-i18n]')) return;
+      if (t.__ko === undefined) {
+        if (!HAN.test(t.nodeValue)) return;
+        t.__ko = t.nodeValue;
+      }
+      var out = (lang === 'ko') ? t.__ko : tr(t.__ko, lang);
+      if (t.nodeValue !== out) t.nodeValue = out;
+    });
+    (root.querySelectorAll ? root : document).querySelectorAll('[title],[aria-label]').forEach(function (el) {
+      ['title', 'aria-label'].forEach(function (a) {
+        var v = el.getAttribute(a);
+        var key = '__ko_' + a;
+        if (v == null) return;
+        if (el[key] === undefined) { if (!HAN.test(v)) return; el[key] = v; }
+        var hit = OC[el[key]];
+        el.setAttribute(a, (lang !== 'ko' && hit && hit[lang]) ? hit[lang] : el[key]);
+      });
+    });
+  }
+
+  /* ---------- B. helpers ---------- */
+  function L() { return I18N[appState.lang] || I18N.ko; }
+  function isMobile() { return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function pageUrl(hash) {
+    if (!/^https?:$/.test(location.protocol)) return '';
+    return location.origin + location.pathname + (hash ? '#' + hash : '');
+  }
+  function brand() { var e = document.querySelector('[data-i18n="nav_brand"]'); return (e && e.textContent.trim()) || BRAND_FALLBACK; }
+  function openLink(href) {
+    var a = document.createElement('a');
+    a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  function modalOpen() { var m = document.getElementById('doc-modal'); return !!(m && m.classList.contains('is-open')); }
+  function toast(msg) { if (typeof showToast === 'function') showToast(msg); }
+
+  /* ---------- C. what is currently open ---------- */
+  function currentSectionId() {
+    var links = [].slice.call(document.querySelectorAll('.nav-links .nav-link'));
+    var vh = window.innerHeight, best = 'sec-overview', bestV = -1, last = null;
+    links.forEach(function (a) {
+      var el = document.getElementById(a.getAttribute('href').slice(1));
+      if (!el) return;
+      last = el.id;
+      var r = el.getBoundingClientRect();
+      var vis = Math.min(r.bottom, vh) - Math.max(r.top, 0);
+      if (vis > bestV) { bestV = vis; best = el.id; }
+    });
+    var atBottom = (window.scrollY + vh) >= (document.documentElement.scrollHeight - 4);
+    return (atBottom && last) ? last : best;
+  }
+  function sectionLabel(id) {
+    var a = document.querySelector('.nav-links a[href="#' + id + '"] .nav-lbl');
+    return a ? a.textContent.trim() : id;
+  }
+  function cleanText(t) {
+    return t.replace(/\r/g, '').split('\n').map(function (x) { return x.replace(/\s+$/, ''); })
+      .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+  function docKind() {
+    return (appState.modalTab === 'finance' || (appState.modalTab === 'pdf' && appState.pdfTarget === 'finance')) ? 'finance' : 'plan';
+  }
+  function docMessage() {
+    var l = appState.lang, fin = docKind() === 'finance';
+    var T = {
+      ko: ['[MIRAE BIO MEDICINE 캄보디아 R&D·GMP 캠퍼스 보고]',
+           '• 총괄: 동방건설 LEE, MYOUNG GU (097 959 8232 / +855 97 959 8232)',
+           '• 법인: MIRAE BIO MEDICINE CO., LTD. (MOC #1000659641)',
+           '• 총 투자: $160.0M (₩2,160억 · $1=₩1,350) | 캄보디아 8,228㎡ $80M + 아시아 7허브 $80M',
+           '• 금융: 한국 ODI/자기자본 $96M(60%) + 캄보디아 은행 여신 $64M(40%, 금리 7.5% 확인 필요)',
+           '• 열람 문서: ' + (fin ? '5개년 재무·자금집행계획서' : '종합 사업계획서')],
+      en: ['[MIRAE BIO MEDICINE Cambodia R&D·GMP Campus Report]',
+           '• Lead: Dongbang Construction LEE, MYOUNG GU (097 959 8232 / +855 97 959 8232)',
+           '• Entity: MIRAE BIO MEDICINE CO., LTD. (MOC #1000659641)',
+           '• Total investment: $160.0M (₩216.0B · $1=₩1,350) | Cambodia 8,228 m² $80M + Asia 7 hubs $80M',
+           '• Funding: Korea ODI/equity $96M (60%) + Cambodian bank loan $64M (40%, 7.5% rate to be confirmed)',
+           '• Document: ' + (fin ? '5-Year Financial & Funding Execution Plan' : 'Comprehensive Business Plan')],
+      km: ['[របាយការណ៍មជ្ឈមណ្ឌល R&D·GMP កម្ពុជា MIRAE BIO MEDICINE]',
+           '• ប្រធាន៖ Dongbang Construction LEE, MYOUNG GU (097 959 8232 / +855 97 959 8232)',
+           '• សហគ្រាស៖ MIRAE BIO MEDICINE CO., LTD. (MOC #1000659641)',
+           '• វិនិយោគសរុប៖ $160.0M (₩216.0B · $1=₩1,350) | កម្ពុជា 8,228 m² $80M + មជ្ឈមណ្ឌលអាស៊ី ៧ $80M',
+           '• ហិរញ្ញប្បទាន៖ ODI/មូលធនកូរ៉េ $96M (60%) + ឥណទានធនាគារកម្ពុជា $64M (40%, អត្រា 7.5% ត្រូវបញ្ជាក់)',
+           '• ឯកសារ៖ ' + (fin ? 'ផែនការហិរញ្ញវត្ថុ និងការបើកថវិកា ៥ ឆ្នាំ' : 'ផែនការអាជីវកម្មទូលំទូលាយ')]
+    }[l] || [];
+    return T.join('\n');
+  }
+  var SD = { ctx: 'section', id: 'sec-overview', data: null };
+  function buildData(ctx) {
+    var d = { title: brand() };
+    if (ctx === 'doc') {
+      var tab = docKind() === 'finance' ? L().mtab_fin : L().mtab_plan;
+      d.name = (L().modal_main_title || '') + ' — ' + tab;
+      d.url = pageUrl('sec-documents');
+      d.full = docMessage() + (d.url ? '\n\n' + d.url : '');
+      d.text = d.full;
+    } else {
+      var id = SD.id, el = document.getElementById(id);
+      d.name = sectionLabel(id);
+      d.url = pageUrl(id);
+      var body = cleanText(el ? el.innerText : '');
+      var head = '[' + d.title + ' · ' + d.name + ']\n\n';
+      d.full = head + body + (d.url ? '\n\n' + d.url : '');
+      var lim = 1500;
+      d.text = head + (body.length > lim ? body.slice(0, lim).replace(/\s+\S*$/, '') + ' …' : body) + (d.url ? '\n\n' + d.url : '');
+    }
+    return d;
+  }
+
+  /* ---------- D. print ---------- */
+  function afterPrint(cleanup) {
+    var done = false;
+    function fin() { if (done) return; done = true; window.removeEventListener('afterprint', fin); cleanup(); }
+    window.addEventListener('afterprint', fin);
+    setTimeout(fin, 90000);
+  }
+  function printSection(id, name) {
+    var el = document.getElementById(id); if (!el) return;
+    var oldTitle = document.title;
+    document.title = brand() + ' - ' + name;
+    document.body.classList.add('print-section'); el.classList.add('is-print-target');
+    afterPrint(function () { document.body.classList.remove('print-section'); el.classList.remove('is-print-target'); document.title = oldTitle; });
+    setTimeout(function () { window.print(); }, 80);
+  }
+  async function printPdfPages() {
+    toast(L().toast_printing);
+    try {
+      if (typeof loadPdfDoc !== 'function') throw new Error('no pdf');
+      var doc = await loadPdfDoc();
+      var host = document.createElement('div'); host.id = 'print-pdf-host';
+      for (var i = 1; i <= doc.numPages; i++) {
+        var pg = await doc.getPage(i);
+        var v1 = pg.getViewport({ scale: 1 });
+        var vp = pg.getViewport({ scale: 1500 / v1.width });
+        var cv = document.createElement('canvas'); cv.width = Math.floor(vp.width); cv.height = Math.floor(vp.height);
+        await pg.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+        host.appendChild(cv);
+      }
+      document.body.appendChild(host);
+      document.body.classList.add('print-pdf-pages');
+      afterPrint(function () { document.body.classList.remove('print-pdf-pages'); host.remove(); });
+      setTimeout(function () { window.print(); }, 80);
+    } catch (e) {
+      if (typeof openPdfNewTab === 'function') openPdfNewTab();
+    }
+  }
+  function printDoc() {
+    closeShareDialog();
+    if (appState.modalTab === 'pdf') { printPdfPages(); return; }
+    var oldTitle = document.title;
+    document.title = brand() + ' - ' + (docKind() === 'finance' ? L().mtab_fin : L().mtab_plan);
+    afterPrint(function () { document.title = oldTitle; });
+    setTimeout(function () { window.print(); }, 60);
+  }
+  window.printDocumentModal = printDoc;
+  window.savePdfSmart = function () {
+    if (appState.modalTab === 'pdf') { downloadOfficialPdf(); return; }
+    toast(L().dlg_pdf_hint); setTimeout(printDoc, 700);
+  };
+
+  /* ---------- E. send ---------- */
+  function sendTelegram(d) {
+    // keep the link short enough for every browser (Korean/Khmer expand 9x when URL-encoded)
+    var t = d.text;
+    if (encodeURIComponent(t).length > 3300) {
+      var tail = d.url ? '\n\n' + d.url : '';
+      var body = t.slice(0, t.length - tail.length);
+      while (body.length > 50 && encodeURIComponent(body + ' …' + tail).length > 3300) body = body.slice(0, Math.floor(body.length * 0.9));
+      t = body.replace(/\s+\S*$/, '') + ' …' + tail;
+    }
+    openLink('https://t.me/share/url?url=' + encodeURIComponent(d.url || '') + '&text=' + encodeURIComponent(t));
+  }
+  function copyFull(d, msg) { copyTextToClipboard(d.full); toast(msg || L().toast_copied); }
+  function sendKakao(d) {
+    if (navigator.share) {
+      navigator.share({ title: d.title, text: d.text, url: d.url || undefined }).catch(function (e) {
+        if (e && e.name === 'AbortError') return;
+        copyFull(d, L().toast_kakao_copy);
+      });
+      return;
+    }
+    copyFull(d, L().toast_kakao_copy);
+    if (isMobile()) setTimeout(function () { location.href = 'kakaotalk://launch'; }, 600);
+  }
+  function sendFile(d) {
+    try {
+      var f = new File([pdfBlob()], PDF_FILENAME, { type: 'application/pdf' });
+      navigator.share({ files: [f], title: d.title, text: d.text }).catch(function () {});
+    } catch (e) { toast(L().toast_pdf_fail); }
+  }
+  window.shareDirect = function (act) {
+    var d = buildData(modalOpen() ? 'doc' : 'section');
+    if (act === 'telegram') sendTelegram(d); else sendKakao(d);
+  };
+
+  /* ---------- F. dialog ---------- */
+  window.openShareDialog = function () {
+    SD.ctx = modalOpen() ? 'doc' : 'section';
+    SD.id = currentSectionId();
+    SD.data = buildData(SD.ctx);
+    document.getElementById('sd-target-name').textContent = SD.data.name;
+    document.getElementById('sd-preview').value = SD.data.text;
+    var canFile = false;
+    try {
+      canFile = SD.ctx === 'doc' && appState.lang === 'ko' && appState.modalTab === 'pdf' && navigator.canShare &&
+        navigator.canShare({ files: [new File([new Blob(['x'])], 'a.pdf', { type: 'application/pdf' })] });
+    } catch (e) { canFile = false; }
+    document.getElementById('sd-file').hidden = !canFile;
+    document.getElementById('share-dialog').hidden = false;
+  };
+  window.closeShareDialog = function () { var d = document.getElementById('share-dialog'); if (d) d.hidden = true; };
+  window.shareAct = function (act) {
+    var d = SD.data || buildData(SD.ctx);
+    if (act === 'print') { closeShareDialog(); if (SD.ctx === 'doc') printDoc(); else printSection(SD.id, d.name); }
+    else if (act === 'pdf') {
+      closeShareDialog();
+      if (SD.ctx === 'doc' && appState.modalTab === 'pdf') { downloadOfficialPdf(); return; }
+      toast(L().dlg_pdf_hint);
+      setTimeout(function () { if (SD.ctx === 'doc') printDoc(); else printSection(SD.id, d.name); }, 900);
+    }
+    else if (act === 'telegram') sendTelegram(d);
+    else if (act === 'kakao') sendKakao(d);
+    else if (act === 'copy') copyFull(d);
+    else if (act === 'file') sendFile(d);
+  };
+  document.getElementById('share-dialog').addEventListener('click', function (e) { if (e.target === this) closeShareDialog(); });
+  window.addEventListener('keydown', function (e) {
+    var d = document.getElementById('share-dialog');
+    if (e.key === 'Escape' && d && !d.hidden) { e.stopImmediatePropagation(); closeShareDialog(); }
+  }, true);
+  window.toggleTelegramDispatch = function () { shareDirect('telegram'); };
+
+  /* ---------- G. modal: translated edition, back / history ---------- */
+  var origSwitch = window.switchModalTab, origOpen = window.openDocModal, origClose = window.closeDocModal;
+  var origRender = window.renderModalContent, origSetLang = window.setLanguage;
+
+  function syncNote() {
+    var n = document.getElementById('pdfv-note');
+    if (n) n.hidden = !(appState.lang !== 'ko' && appState.modalTab === 'pdf');
+  }
+  function showHtmlEdition(kind) {
+    appState.modalTab = kind; appState.pdfTarget = kind; appState.pdfTabHighlight = null;
+    ['pdf', 'plan', 'finance'].forEach(function (t) {
+      var b = document.getElementById('mtab-' + t); if (b) b.classList.toggle('is-active', t === kind);
+    });
+    var body = document.getElementById('modal-body'), shell = document.getElementById('modal-shell');
+    if (body) { body.classList.remove('is-pdf'); body.scrollTop = 0; }
+    if (shell) shell.classList.remove('is-pdf');
+    window.renderModalContent();
+    syncNote();
+  }
+  window.switchModalTab = function (tab) {
+    if (appState.lang !== 'ko' && (tab === 'plan' || tab === 'finance')) { showHtmlEdition(tab); return; }
+    origSwitch.apply(this, arguments);
+    syncNote();
+  };
+  window.renderModalContent = function () {
+    origRender.apply(this, arguments);
+    var host = document.getElementById('modal-pdf-content');
+    if (host && appState.lang !== 'ko' && (appState.modalTab === 'plan' || appState.modalTab === 'finance')) {
+      var note = document.createElement('div'); note.className = 'ed-note'; note.textContent = L().html_edition_note;
+      host.insertBefore(note, host.firstChild);
+    }
+    if (host) applyL10N(host);
+  };
+  var pushed = false;
+  function pushDoc() { if (pushed) return; try { history.pushState({ doc: 1 }, ''); pushed = true; } catch (e) {} }
+  window.openDocModal = function (tab) {
+    var kind = (tab === 'finance') ? 'finance' : 'plan';
+    if (appState.lang === 'ko') { origOpen.call(this, tab); }
+    else {
+      appState.pdfTarget = kind;
+      var m = document.getElementById('doc-modal'); if (!m) return;
+      m.classList.add('is-open'); document.body.style.overflow = 'hidden';
+      showHtmlEdition(kind);
+    }
+    syncNote(); pushDoc();
+  };
+  window.closeDocModal = function () {
+    origClose.apply(this, arguments); closeShareDialog();
+    if (pushed) { pushed = false; try { if (history.state && history.state.doc) history.back(); } catch (e) {} }
+  };
+  window.addEventListener('popstate', function () {
+    if (pushed) { pushed = false; origClose(); closeShareDialog(); }
+  });
+  window.setLanguage = function (lang) {
+    origSetLang.apply(this, arguments);
+    if (modalOpen()) {
+      if (appState.lang !== 'ko' && appState.modalTab === 'pdf') showHtmlEdition(appState.pdfTarget === 'finance' ? 'finance' : 'plan');
+      else if (appState.lang === 'ko' && (appState.modalTab === 'plan' || appState.modalTab === 'finance')) origSwitch(appState.modalTab);
+    }
+    syncNote();
+    applyL10N(document.body);
+    if (window.lucide) window.lucide.createIcons();
+  };
+
+  applyL10N(document.body);
+  document.addEventListener('DOMContentLoaded', function () { applyL10N(document.body); if (window.lucide) window.lucide.createIcons(); });
 })();
 </script>
 </body>
