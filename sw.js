@@ -1,5 +1,5 @@
 /* MIRAE HUB service worker — bump VERSION to force an update for all users */
-const VERSION = 'miraen-hub-v9';
+const VERSION = 'miraen-hub-v10';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png',
