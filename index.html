@@ -1690,6 +1690,10 @@
     /* drawings: show whole sheet instead of cropping */
     .gal-card.gal-drawing img { aspect-ratio: 3 / 2; object-fit: contain; background: #fff; }
     .gal-card.gal-drawing .gal-cap { background: linear-gradient(to top, rgba(15,23,42,0.92), rgba(15,23,42,0)); }
+  
+    /* ===== external menu item (Library) ===== */
+    .nav-ext { font-size: 0.7em; opacity: 0.75; margin-left: 2px; }
+    @media (max-width: 640px) { .nav-ext { display: none; } }
   </style>
 </head>
 <body id="page-top">
@@ -1710,6 +1714,7 @@
         <a href="#sec-checklist" class="nav-link"><i data-lucide="list-checks" class="nav-ico" aria-hidden="true"></i><span class="nav-lbl" data-i18n="nav_checklist">체크리스트</span></a>
         <a href="#sec-org" class="nav-link"><i data-lucide="building-2" class="nav-ico" aria-hidden="true"></i><span class="nav-lbl" data-i18n="nav_org">조직현황</span></a>
         <a href="#sec-orgchart" class="nav-link"><i data-lucide="network" class="nav-ico" aria-hidden="true"></i><span class="nav-lbl" data-i18n="nav_orgchart">조직도</span></a>
+        <a href="#" id="nav-library" class="nav-link nav-external" data-external="1" rel="noopener"><i data-lucide="library" class="nav-ico" aria-hidden="true"></i><span class="nav-lbl" data-i18n="nav_library">자료실</span><span class="nav-ext" aria-hidden="true">↗</span></a>
       </div>
 
       <div class="nav-controls">
@@ -2440,6 +2445,8 @@
         nav_org: `조직현황`,
         nav_orgchart: `조직도`,
         mtab_fs: `추정 재무제표·DSCR`,
+        nav_library: `자료실`,
+        lib_not_set: `자료실 주소가 아직 연결되지 않았습니다. 주소가 등록되면 열립니다.`,
         dlg_title: `인쇄 · 전송`,
         dlg_target: `대상`,
         dlg_print: `인쇄`,
@@ -2609,6 +2616,8 @@
         nav_org: `Organization`,
         nav_orgchart: `Org Chart`,
         mtab_fs: `Projected FS · DSCR`,
+        nav_library: `Library`,
+        lib_not_set: `The library link is not set yet. It will open once the address is registered.`,
         dlg_title: `Print · Share`,
         dlg_target: `Target`,
         dlg_print: `Print`,
@@ -2778,6 +2787,8 @@
         nav_org: `រចនាសម្ព័ន្ធ`,
         nav_orgchart: `តារាងរចនាសម្ព័ន្ធ`,
         mtab_fs: `ហិរញ្ញវត្ថុព្យាករណ៍·DSCR`,
+        nav_library: `បណ្ណាល័យឯកសារ`,
+        lib_not_set: `អាសយដ្ឋានបណ្ណាល័យមិនទាន់បានភ្ជាប់ទេ។ វានឹងបើកនៅពេលចុះឈ្មោះអាសយដ្ឋាន។`,
         dlg_title: `បោះពុម្ព · ផ្ញើ`,
         dlg_target: `គោលដៅ`,
         dlg_print: `បោះពុម្ព`,
@@ -5340,6 +5351,58 @@
     }
     return oldCsv.apply(this, arguments);
   };
+})();
+</script>
+
+<script id="site-config">
+/* ===== 사이트 연결 설정 — 자료실 주소가 정해지면 아래 LIBRARY_URL 한 줄만 바꾸세요 ===== */
+window.SITE_CONFIG = {
+  LIBRARY_URL: ''   // 예: 'https://library.example.com/'  (비워 두면 메뉴만 보이고 "연결 안 됨" 안내가 나옵니다)
+};
+</script>
+
+<script>
+/* ===== Library link: opens in a new tab, keeps this screen, restores on return ===== */
+(function () {
+  'use strict';
+  var link = document.getElementById('nav-library');
+  var cfg = window.SITE_CONFIG || {};
+  function libUrl() {
+    if (!cfg.LIBRARY_URL) return '';
+    try {
+      var u = new URL(cfg.LIBRARY_URL, location.href);
+      u.searchParams.set('lang', (typeof appState !== 'undefined' && appState.lang) || 'ko');
+      if (/^https?:$/.test(location.protocol)) u.searchParams.set('main', location.origin + location.pathname);
+      return u.toString();
+    } catch (e) { return ''; }
+  }
+  function saveState() {
+    try { sessionStorage.setItem('mbm_main_state', JSON.stringify({ y: window.scrollY, t: Date.now(), lang: (typeof appState !== 'undefined' && appState.lang) || 'ko' })); } catch (e) {}
+  }
+  if (link) {
+    if (cfg.LIBRARY_URL) { link.setAttribute('href', cfg.LIBRARY_URL); link.setAttribute('target', '_blank'); }
+    link.addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var u = libUrl();
+      if (!u) { if (typeof showToast === 'function') showToast(I18N[appState.lang].lib_not_set); return; }
+      saveState();
+      var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+    }, true);
+  }
+  /* Coming back from the library (same tab): restore language and scroll position */
+  window.addEventListener('load', function () {
+    var q = new URLSearchParams(location.search);
+    var lg = q.get('lang');
+    setTimeout(function () {
+      if (lg && /^(ko|en|km)$/.test(lg) && typeof setLanguage === 'function' && appState.lang !== lg) { try { setLanguage(lg); } catch (e) {} }
+      if (q.get('from') === 'lib') {
+        var st = null; try { st = JSON.parse(sessionStorage.getItem('mbm_main_state') || 'null'); } catch (e) {}
+        if (!location.hash && st && typeof st.y === 'number') window.scrollTo(0, st.y);
+        try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+      }
+    }, 500);
+  });
 })();
 </script>
 </body>

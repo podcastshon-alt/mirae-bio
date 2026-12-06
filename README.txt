@@ -14,3 +14,8 @@ MIRAE HUB — PWA 배포 안내
 - PC(Chrome/Edge): 주소창 오른쪽 설치 아이콘(⊕) 또는 "📲 앱 설치" 버튼
 
 업데이트: index.html 수정 후 sw.js 맨 위 VERSION 값을 올리면(v1 → v2) 모든 사용자에게 갱신됩니다.
+
+[자료실 연결]
+index.html 맨 아래쪽 <script id="site-config"> 안의 LIBRARY_URL 한 줄에 자료실 주소를 넣으면
+상단·하단 메뉴의 "자료실"이 그 주소를 새 탭으로 엽니다. (현재 언어가 ?lang= 으로 함께 전달됩니다)
+비워 두면 "자료실 주소가 아직 연결되지 않았습니다" 안내가 나옵니다.
